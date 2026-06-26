@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RH-001 — Avaliação de Desempenho | Grupo Sperandio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --azul:#1F3864;--azul-m:#2E75B6;--azul-cl:#D6E4F0;--azul-bg:#EEF3FA;
+  --g1:#1A1A1A;--g2:#4A4A4A;--g3:#888;--g4:#CCC;--gbg:#F5F7FA;--branco:#FFF;
+  --verde:#1B6B4A;--verm:#8B1A1A;--lar:#B85C1A;--r:6px;
+  --sh:0 2px 12px rgba(31,56,100,.10);--sh2:0 6px 32px rgba(31,56,100,.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#E8EDF5;color:var(--g1);font-size:14px;min-height:100vh}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1F3864 0%,#2E75B6 100%)}
+.login-box{background:var(--branco);border-radius:12px;box-shadow:var(--sh2);padding:40px 36px;width:100%;max-width:400px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .ll{width:56px;height:56px;background:var(--azul);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:26px;color:#fff;margin:0 auto 12px}
+.login-logo h1{font-size:18px;font-weight:700;color:var(--azul)}
+.login-logo p{font-size:12px;color:var(--g3);margin-top:3px}
+.login-err{background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:6px;padding:10px 14px;font-size:12.5px;color:#7F1D1D;margin-bottom:14px;display:none}
+.login-err.show{display:block}
+
+/* HEADER */
+.app-hdr{background:var(--azul);color:#fff;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:300;box-shadow:0 2px 16px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:30px;height:30px;background:var(--azul-m);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:15px;color:#fff}
+.brand-name{font-weight:600;font-size:14px}.brand-sub{font-size:10px;color:#9DB8D8;text-transform:uppercase;letter-spacing:.4px}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.user-pill{background:rgba(255,255,255,.15);border-radius:99px;padding:4px 12px;font-size:12px;display:flex;align-items:center;gap:7px}
+.role-badge{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px}
+.rb-rh{background:#1B6B4A;color:#fff}.rb-diretoria{background:#B85C1A;color:#fff}.rb-gestor{background:var(--azul-m);color:#fff}
+.btn-logout{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:5px 11px;color:#fff;font-size:11.5px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-logout:hover{background:rgba(255,255,255,.2)}
+
+/* NAV */
+.nav-tabs{background:var(--branco);border-bottom:2px solid var(--azul-cl);display:flex;padding:0 28px;position:sticky;top:54px;z-index:299;overflow-x:auto}
+.nav-tab{padding:12px 20px;font-size:13px;font-weight:600;color:var(--g3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.nav-tab:hover{color:var(--azul-m);background:var(--azul-bg)}.nav-tab.active{color:var(--azul);border-bottom-color:var(--azul-m)}
+.badge{background:var(--azul-m);color:#fff;border-radius:99px;padding:1px 7px;font-size:10px;font-weight:700}
+
+/* STEPPER */
+.stepper{background:var(--gbg);border-bottom:1px solid var(--g4);padding:0 28px;display:flex;overflow-x:auto}
+.step{display:flex;align-items:center;gap:7px;padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s;color:var(--g3);font-size:12px;font-weight:500}
+.step:hover{color:var(--azul-m)}.step.active{color:var(--azul);border-bottom-color:var(--azul-m)}.step.done{color:var(--verde)}
+.step-n{width:20px;height:20px;border-radius:50%;background:var(--g4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.step.active .step-n{background:var(--azul-m)}.step.done .step-n{background:var(--verde)}
+
+/* MAIN */
+.main{max-width:980px;margin:22px auto;padding:0 18px 90px}
+
+/* CARDS */
+.card{background:var(--branco);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+.card-hdr{background:var(--azul);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px}
+.card-ico{width:28px;height:28px;background:rgba(255,255,255,.15);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.card-hdr h2{font-size:14px;font-weight:600}.card-hdr .sub{font-size:11px;color:#9DB8D8;margin-top:1px}
+.card-body{padding:20px}
+
+/* FORM */
+.fg{display:grid;gap:11px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--g2)}
+.f input,.f select,.f textarea{border:1.5px solid var(--g4);border-radius:5px;padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--g1);background:var(--branco);transition:border-color .2s,box-shadow .2s;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--azul-m);box-shadow:0 0 0 3px rgba(46,117,182,.12)}
+.f textarea{resize:vertical;min-height:64px}
+
+/* COMPETÊNCIAS */
+.comp-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:18px}
+.comp-table th{background:var(--azul);color:#fff;padding:9px 12px;font-size:11px;font-weight:600;text-align:left;text-transform:uppercase;letter-spacing:.4px}
+.comp-table td{padding:8px 12px;border-bottom:1px solid var(--g4);vertical-align:middle}
+.comp-table tr:nth-child(even) td{background:var(--gbg)}
+.comp-cat{background:var(--azul-bg)!important;font-weight:700;color:var(--azul);font-size:12px;text-transform:uppercase}
+.comp-sub{color:var(--g3);font-size:12px;padding-left:20px!important}
+.nota-sel{display:flex;gap:3px}
+.nota-sel button{width:26px;height:26px;border-radius:4px;border:1.5px solid var(--g4);background:var(--branco);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--g3)}
+.nota-sel button:hover{border-color:var(--azul-m);color:var(--azul-m)}
+.nota-sel button.s1{background:#8B1A1A;border-color:#8B1A1A;color:#fff}
+.nota-sel button.s2{background:#B85C1A;border-color:#B85C1A;color:#fff}
+.nota-sel button.s3{background:var(--azul-m);border-color:var(--azul-m);color:#fff}
+.nota-sel button.s4{background:#1B6B4A;border-color:#1B6B4A;color:#fff}
+.nota-sel button.s5{background:#1F3864;border-color:#1F3864;color:#fff}
+.comp-table input[type=text]{border:1px solid var(--g4);border-radius:4px;padding:5px 8px;font-size:12px;width:100%;min-width:120px}
+.pesos-wrap{display:grid;gap:10px;margin-bottom:16px}
+.p3{grid-template-columns:repeat(3,1fr)}.p4{grid-template-columns:repeat(4,1fr)}
+.peso-card{background:var(--azul-bg);border-radius:6px;padding:12px;text-align:center;border:1.5px solid var(--azul-cl)}
+.peso-val{font-family:'DM Serif Display',serif;font-size:22px;color:var(--azul-m)}
+.peso-lbl{font-size:11px;color:var(--g3);margin-top:2px}.peso-nota{font-size:12.5px;font-weight:700;color:var(--azul);margin-top:4px}
+.nota-final-box{background:var(--azul);color:#fff;border-radius:7px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.nf-n{font-family:'DM Serif Display',serif;font-size:30px;line-height:1}.nf-c{font-size:11px;color:#9DB8D8}
+
+/* FEEDBACK */
+.fb-block{border-radius:6px;padding:14px;margin-bottom:12px}
+.fb-pos{background:#EAF4EF;border-left:4px solid #1B6B4A}.fb-dev{background:#FEF3EA;border-left:4px solid #B85C1A}
+.fb-tit{font-weight:600;font-size:12.5px;margin-bottom:9px}
+.fb-pos .fb-tit{color:#1B6B4A}.fb-dev .fb-tit{color:#B85C1A}
+.fb-row{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px}
+.fb-n{width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.09);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:3px}
+.fb-row textarea{flex:1;border:1.5px solid rgba(0,0,0,.12);border-radius:5px;padding:6px 9px;font-family:'DM Sans',sans-serif;font-size:12.5px;resize:vertical;min-height:52px;background:rgba(255,255,255,.7)}
+.fb-row textarea:focus{outline:none;border-color:var(--azul-m);box-shadow:0 0 0 3px rgba(46,117,182,.12)}
+
+/* PDI */
+.pdi-item{background:var(--gbg);border-radius:7px;padding:14px;margin-bottom:12px;border:1.5px solid var(--g4)}
+.pdi-hdr{display:flex;align-items:center;margin-bottom:11px}
+.pdi-n{background:var(--azul);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.pdi-l{font-weight:600;font-size:12.5px;color:var(--azul);margin-left:8px;flex:1}
+.btn-rm{background:none;border:none;cursor:pointer;color:var(--g4);font-size:17px;padding:2px 5px;transition:color .2s}
+.btn-rm:hover{color:var(--verm)}
+.btn-add{width:100%;border:2px dashed var(--g4);background:none;border-radius:7px;padding:10px;font-family:'DM Sans',sans-serif;font-size:12.5px;color:var(--g3);cursor:pointer;transition:all .2s;margin-top:11px}
+.btn-add:hover{border-color:var(--azul-m);color:var(--azul-m);background:var(--azul-bg)}
+
+/* ASSINATURAS */
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sig-box{border:1.5px solid var(--g4);border-radius:7px;overflow:hidden}
+.sig-hdr{background:var(--azul-cl);padding:9px 13px;font-weight:600;font-size:11.5px;color:var(--azul);text-transform:uppercase;letter-spacing:.4px}
+.sig-body{padding:13px}
+.canvas-wrap{border:1.5px solid var(--g4);border-radius:5px;background:#fafafa;cursor:crosshair;margin-bottom:8px}
+canvas.sig-cv{display:block;width:100%;height:100px;touch-action:none}
+.sig-acts{display:flex;gap:7px}
+.btn-clr{background:none;border:1.5px solid var(--g4);border-radius:5px;padding:4px 11px;font-family:'DM Sans',sans-serif;font-size:11.5px;cursor:pointer;color:var(--g2);transition:all .2s}
+.btn-clr:hover{border-color:var(--verm);color:var(--verm)}
+
+/* ACTION BAR */
+.action-bar{position:fixed;bottom:0;left:0;right:0;background:var(--branco);border-top:2px solid var(--azul-cl);padding:10px 28px;display:flex;align-items:center;justify-content:space-between;z-index:298;box-shadow:0 -4px 20px rgba(0,0,0,.07)}
+.save-info{font-size:11.5px;color:var(--g3)}.save-info span{font-weight:600;color:var(--verde)}
+.action-btns{display:flex;gap:8px}
+.btn{padding:8px 16px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .18s;display:inline-flex;align-items:center;gap:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sec{background:var(--gbg);color:var(--g2);border:1.5px solid var(--g4)}.btn-sec:hover:not(:disabled){background:var(--g4)}
+.btn-prim{background:var(--azul);color:#fff}.btn-prim:hover:not(:disabled){background:#163059}
+.btn-ok{background:var(--verde);color:#fff}.btn-ok:hover:not(:disabled){background:#155c3e}
+.btn-prn{background:var(--azul-m);color:#fff}.btn-prn:hover:not(:disabled){background:#2565a0}
+.btn-fin{background:#1B6B4A;color:#fff}.btn-fin:hover:not(:disabled){background:#155c3e}
+.btn-warn{background:var(--lar);color:#fff}.btn-warn:hover:not(:disabled){background:#9a4a12}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:16px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--g3);margin-bottom:5px}
+.prog-lbl strong{color:var(--azul)}
+.prog-bar{height:5px;background:var(--g4);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:var(--azul-m);border-radius:99px;transition:width .4s}
+
+/* TOAST */
+.toast{position:fixed;top:65px;right:18px;background:var(--verde);color:#fff;padding:9px 16px;border-radius:7px;font-size:12.5px;font-weight:500;box-shadow:var(--sh2);opacity:0;transform:translateY(-8px);transition:all .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ALERTAS */
+.alerta{background:#FEF3EA;border:1.5px solid #F0A060;border-radius:5px;padding:9px 13px;font-size:12px;color:#7A3A0A;margin-bottom:14px}
+.alerta-info{background:var(--azul-bg);border:1.5px solid var(--azul-cl);border-radius:5px;padding:9px 13px;font-size:12px;color:var(--azul);margin-bottom:14px}
+.alerta-edit{background:#FFF8E1;border:1.5px solid #D4A017;border-radius:5px;padding:9px 13px;font-size:12px;color:#7A5A00;margin-bottom:14px;display:none}
+.alerta-edit.show{display:block}
+
+/* TIPO BADGES */
+.tipo-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.tipo-padrao{background:#EEF3FA;color:var(--azul);border:1.5px solid var(--azul-cl)}
+.tipo-supervisores{background:#EAF4EF;color:#1B6B4A;border:1.5px solid #8BC8A0}
+.tipo-gerentes{background:#FEF3EA;color:#B85C1A;border:1.5px solid #F0C070}
+.tipo-diretores{background:#F3E8FF;color:#6B4A8B;border:1.5px solid #C4A0E8}
+.tipo-sucessores{background:#FFF0E0;color:#8B4000;border:1.5px solid #E0A060}
+
+/* PANELS */
+.view{display:none}.view.active{display:block}
+.sp{display:none}.sp.active{display:block}
+
+/* DASHBOARD */
+.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--branco);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;border-top:4px solid var(--azul-m)}
+.kpi-card.green{border-top-color:var(--verde)}.kpi-card.orange{border-top-color:var(--lar)}.kpi-card.red{border-top-color:var(--verm)}
+.kpi-val{font-family:'DM Serif Display',serif;font-size:32px;color:var(--azul);line-height:1}
+.kpi-lbl{font-size:11.5px;color:var(--g3);margin-top:4px}.kpi-sub{font-size:11px;color:var(--g3);margin-top:2px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.dash-card{background:var(--branco);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px}
+.dash-card h3{font-size:13px;font-weight:700;color:var(--azul);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.dash-card h3::after{content:"";flex:1;height:1px;background:var(--g4)}
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--g4);font-size:12.5px}
+.rank-row:last-child{border-bottom:none}
+.rank-pos{width:22px;height:22px;border-radius:50%;background:var(--azul-bg);color:var(--azul);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rank-nome{flex:1;font-weight:500}.rank-meta{font-size:11px;color:var(--g3)}
+.rank-nota{font-family:'DM Serif Display',serif;font-size:18px;padding:2px 9px;border-radius:5px;color:#fff;flex-shrink:0}
+.dist-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.dist-lbl{width:90px;color:var(--g2);font-weight:500;flex-shrink:0}
+.dist-bar-wrap{flex:1;background:var(--g4);border-radius:99px;height:14px;overflow:hidden}
+.dist-bar{height:100%;border-radius:99px;transition:width .5s}
+.dist-val{width:30px;text-align:right;font-weight:700;color:var(--g2);flex-shrink:0}
+.uni-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--g4);font-size:12.5px}
+.uni-row:last-child{border-bottom:none}
+.uni-nome{font-weight:600;color:var(--azul)}
+.uni-stats{display:flex;gap:12px}
+.uni-stat .us-val{font-weight:700;font-size:14px;color:var(--g1)}
+.uni-stat .us-lbl{font-size:10px;color:var(--g3)}
+
+/* HISTÓRICO */
+.hist-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.hist-search{flex:1;min-width:180px;border:1.5px solid var(--g4);border-radius:6px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--branco)}
+.hist-search:focus{outline:none;border-color:var(--azul-m);box-shadow:0 0 0 3px rgba(46,117,182,.12)}
+.hist-sel{border:1.5px solid var(--g4);border-radius:6px;padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:12.5px;background:var(--branco);cursor:pointer}
+.aval-card{background:var(--branco);border-radius:7px;box-shadow:var(--sh);margin-bottom:12px;border:1.5px solid var(--g4);overflow:hidden}
+.aval-hdr{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;background:var(--azul-bg);border-bottom:1.5px solid var(--azul-cl)}
+.aval-nome{font-weight:600;font-size:13.5px;color:var(--azul)}
+.aval-meta{font-size:11.5px;color:var(--g3);margin-top:2px}
+.aval-right{display:flex;align-items:center;gap:10px}
+.aval-nota{font-family:'DM Serif Display',serif;font-size:22px;padding:3px 12px;border-radius:6px;color:#fff}
+.aval-body{padding:16px 18px;display:none}
+.aval-card.open .aval-body{display:block}
+.expand-ico{font-size:17px;color:var(--g3);transition:transform .25s;cursor:pointer;margin-left:6px}
+.aval-card.open .expand-ico{transform:rotate(180deg)}
+.btn-edit-aval{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border:1.5px solid var(--lar);border-radius:5px;background:#FFF8E1;color:var(--lar);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:12px}
+.btn-edit-aval:hover{background:var(--lar);color:#fff}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.det-block{background:var(--gbg);border-radius:6px;padding:12px}
+.det-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g3);margin-bottom:8px}
+.det-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--g4);font-size:12px}
+.det-row:last-child{border-bottom:none}
+.trend-a{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px}
+.t-up{background:#EAF4EF;color:#1B6B4A}.t-dn{background:#FEF3EA;color:#B85C1A}.t-eq{background:var(--azul-bg);color:var(--azul-m)}
+.empty{text-align:center;padding:52px 20px;color:var(--g3)}
+.empty .ei{font-size:44px;margin-bottom:10px}.empty p{font-size:13px;line-height:1.7}
+.sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g3);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--g4)}
+
+/* ADMIN */
+.admin-card{background:var(--branco);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--g4);font-size:13px}
+.user-row:last-child{border-bottom:none}
+.user-info{display:flex;align-items:center;gap:10px}
+.user-av{width:32px;height:32px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.btn-del{background:none;border:1.5px solid var(--g4);border-radius:5px;padding:4px 10px;font-size:11.5px;color:var(--verm);cursor:pointer;transition:all .2s}
+.btn-del:hover{background:var(--verm);color:#fff;border-color:var(--verm)}
+
+@media(max-width:700px){
+  .c2,.c3{grid-template-columns:1fr}
+  .dash-kpis{grid-template-columns:1fr 1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .sig-grid,.det-grid{grid-template-columns:1fr}
+  .action-bar{flex-direction:column;gap:7px}
+}
+@media print{
+  .app-hdr,.nav-tabs,.stepper,.action-bar,.btn-add,.btn-rm,.sig-acts,.toast,.hist-bar,.expand-ico,.btn-edit-aval{display:none!important}
+  .view,.sp{display:block!important}
+  .main{max-width:100%;margin:0;padding:0}
+  .card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid;margin-bottom:10pt}
+  .card-hdr,.nota-final-box{background:#1F3864!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fb-pos{background:#EAF4EF!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fb-dev{background:#FEF3EA!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="ll">S</div>
+      <h1>Grupo Sperandio</h1>
+      <p>Sistema de Avaliação de Desempenho · RH-001</p>
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <div class="fg" style="gap:12px">
+      <div class="f"><label>Usuário</label><input type="text" id="login-user" placeholder="seu.usuario" autocomplete="username"></div>
+      <div class="f"><label>Senha</label><input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn btn-prim" style="width:100%;justify-content:center;margin-top:4px" onclick="fazerLogin()" id="btn-login">Entrar</button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--g3);margin-top:18px">Acesso restrito — Grupo Sperandio · RH-001 v3.0</p>
+  </div>
+</div>
+
+<!-- APP (oculto até login) -->
+<div id="app-screen" style="display:none">
+
+<header class="app-hdr">
+  <div class="brand">
+    <div class="brand-logo">S</div>
+    <div><div class="brand-name">Grupo Sperandio</div><div class="brand-sub">Mercedes-Benz · RH-001</div></div>
+  </div>
+  <div class="hdr-right">
+    <div class="user-pill">
+      <span id="hdr-user">—</span>
+      <span class="role-badge" id="hdr-role-badge"></span>
+    </div>
+    <button class="btn-logout" onclick="fazerLogout()">Sair</button>
+  </div>
+</header>
+
+<nav class="nav-tabs" id="nav-tabs">
+  <div class="nav-tab active" onclick="switchView('dash')" id="tab-dash">📊 Dashboard</div>
+  <div class="nav-tab" onclick="switchView('form')" id="tab-form">📝 Formulário</div>
+  <div class="nav-tab" onclick="switchView('hist')" id="tab-hist">📁 Histórico <span class="badge" id="hist-badge">0</span></div>
+  <div class="nav-tab" id="tab-admin" style="display:none" onclick="switchView('admin')">⚙️ Usuários</div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<!-- DASHBOARD -->
+<div class="view active" id="view-dash">
+<div class="main">
+  <div class="dash-kpis">
+    <div class="kpi-card"><div class="kpi-val" id="kd-total">0</div><div class="kpi-lbl">Avaliações</div><div class="kpi-sub" id="kd-scope">Carregando…</div></div>
+    <div class="kpi-card green"><div class="kpi-val" id="kd-media">—</div><div class="kpi-lbl">Média Geral</div><div class="kpi-sub" id="kd-conceito">—</div></div>
+    <div class="kpi-card orange"><div class="kpi-val" id="kd-acima">0</div><div class="kpi-lbl">Superam / Destaque</div><div class="kpi-sub">Notas ≥ 4</div></div>
+    <div class="kpi-card red"><div class="kpi-val" id="kd-atencao">0</div><div class="kpi-lbl">Atenção</div><div class="kpi-sub">Notas &lt; 3</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-card"><h3>🏆 Ranking</h3><div id="dash-ranking"><div class="empty"><div class="ei">📭</div><p>Nenhuma avaliação ainda.</p></div></div></div>
+    <div class="dash-card"><h3>📈 Distribuição de Notas</h3><div id="dash-dist"></div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-card"><h3>🏢 Por Unidade</h3><div id="dash-uni"></div></div>
+    <div class="dash-card"><h3>🏷️ Por Nível</h3><div id="dash-tipo"></div></div>
+  </div>
+  <div class="dash-card" style="margin-bottom:16px"><h3>🎯 PDIs em Aberto</h3><div id="dash-pdi"></div></div>
+</div>
+</div>
+
+<!-- FORMULÁRIO -->
+<div class="view" id="view-form">
+  <div class="stepper">
+    <div class="step active" data-s="0" onclick="goStep(0)"><div class="step-n"><span>1</span></div>Identificação</div>
+    <div class="step" data-s="1" onclick="goStep(1)"><div class="step-n"><span>2</span></div>Competências</div>
+    <div class="step" data-s="2" onclick="goStep(2)"><div class="step-n"><span>3</span></div>Feedback</div>
+    <div class="step" data-s="3" onclick="goStep(3)"><div class="step-n"><span>4</span></div>PDI</div>
+    <div class="step" data-s="4" onclick="goStep(4)"><div class="step-n"><span>5</span></div>Assinaturas</div>
+  </div>
+  <div class="main">
+    <div class="prog-wrap">
+      <div class="prog-lbl"><span>Preenchimento</span><strong id="prog-pct">0%</strong></div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="alerta-edit" id="edit-banner">✏️ <strong>Modo Edição</strong> — Editando avaliação arquivada. Clique em "Salvar Edição" para atualizar.</div>
+
+    <div class="sp active" id="panel-0">
+      <div class="card">
+        <div class="card-hdr"><div class="card-ico">👤</div><div><h2>Dados do Colaborador</h2><div class="sub">Identificação e ciclo</div></div></div>
+        <div class="card-body">
+          <div class="fg c2" style="margin-bottom:11px">
+            <div class="f"><label>Nome Completo *</label><input type="text" id="colab-nome" placeholder="Nome completo" oninput="salvar()"></div>
+            <div class="f"><label>Cargo / Função *</label><input type="text" id="colab-cargo" placeholder="Ex.: Consultor de Vendas" oninput="salvar()"></div>
+          </div>
+          <div class="fg c3" style="margin-bottom:11px">
+            <div class="f"><label>Unidade *</label>
+              <select id="colab-uni" onchange="salvar()"><option value="">Selecione…</option><option>Chapecó</option><option>Umuarama</option><option>Maravilha</option><option>Campo Mourão</option></select></div>
+            <div class="f"><label>Departamento *</label>
+              <select id="colab-depto" onchange="salvar()"><option value="">Selecione…</option><option>Vendas</option><option>Peças</option><option>Serviços</option><option>Administrativo</option><option>Financeiro</option><option>RH</option><option>Qualidade e Processos</option><option>Diretores e Gestores</option></select></div>
+            <div class="f"><label>Admissão</label><input type="date" id="colab-admissao" onchange="salvar()"></div>
+          </div>
+          <div class="fg c3">
+            <div class="f"><label>Nível / Tipo *</label>
+              <select id="colab-nivel" onchange="salvar();aplicarFormulario()"><option value="">Selecione…</option><option value="padrao">Colaborador Operacional</option><option value="supervisores">Supervisor</option><option value="gerentes">Gerente</option><option value="diretores">Diretor</option><option value="sucessores">Potencial Sucessor</option></select></div>
+            <div class="f"><label>Ciclo *</label>
+              <select id="ciclo" onchange="salvar()"><option value="">Selecione…</option><option>1.º Ciclo</option><option>2.º Ciclo</option><option>3.º Ciclo</option><option>4.º Ciclo</option><option>5.º Ciclo +</option></select></div>
+            <div class="f"><label>Período Avaliado *</label><input type="text" id="periodo" placeholder="Ex.: Jan–Jun 2025" oninput="salvar()"></div>
+          </div>
+          <div class="fg c2" style="margin-top:11px">
+            <div class="f"><label>Data da Reunião *</label><input type="date" id="data-reuniao" onchange="salvar()"></div>
+            <div class="f"><label>Gestor Avaliador *</label><input type="text" id="gestor-nome" placeholder="Nome completo" oninput="salvar()"></div>
+          </div>
+          <div id="tipo-preview" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp" id="panel-1">
+      <div id="comp-container"><div class="empty" style="padding:40px"><div class="ei">⚙️</div><p>Selecione o Nível na etapa anterior.</p></div></div>
+    </div>
+
+    <div class="sp" id="panel-2">
+      <div class="card">
+        <div class="card-hdr"><div class="card-ico">💬</div><div><h2>Formulário de Feedback</h2><div class="sub">Pontos Fortes e Oportunidades de Melhoria</div></div></div>
+        <div class="card-body">
+          <div id="fb-tipo-badge"></div>
+          <div class="fb-block fb-pos">
+            <div class="fb-tit">✅ Pontos Fortes — Contribuições do Período</div>
+            <div class="fb-row"><div class="fb-n">1</div><textarea id="fb-pos-1" placeholder="Descreva com impacto real…" oninput="salvar()"></textarea></div>
+            <div class="fb-row"><div class="fb-n">2</div><textarea id="fb-pos-2" placeholder="Descreva com impacto real…" oninput="salvar()"></textarea></div>
+            <div class="fb-row"><div class="fb-n">3</div><textarea id="fb-pos-3" placeholder="Descreva com impacto real…" oninput="salvar()"></textarea></div>
+          </div>
+          <div class="fb-block fb-dev">
+            <div class="fb-tit">🔧 Oportunidades de Melhoria</div>
+            <div class="fb-row"><div class="fb-n">1</div><textarea id="fb-dev-1" placeholder="Com exemplos concretos…" oninput="salvar()"></textarea></div>
+            <div class="fb-row"><div class="fb-n">2</div><textarea id="fb-dev-2" placeholder="Com exemplos concretos…" oninput="salvar()"></textarea></div>
+          </div>
+          <div class="f" style="margin-top:12px"><label>Comentários Gerais</label><textarea id="fb-geral" placeholder="Observações adicionais…" oninput="salvar()"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp" id="panel-3">
+      <div class="card">
+        <div class="card-hdr"><div class="card-ico">🎯</div><div><h2>PDI — Plano de Desenvolvimento</h2><div class="sub">Até 5 ações com responsável e data</div></div></div>
+        <div class="card-body">
+          <div id="pdi-container"></div>
+          <button class="btn-add" onclick="addPDI()" id="btn-add-pdi">+ Adicionar Ação</button>
+          <div class="f" style="margin-top:16px;max-width:240px"><label>Próximo Check-in</label><input type="date" id="pdi-checkin" onchange="salvar()"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp" id="panel-4">
+      <div class="card">
+        <div class="card-hdr"><div class="card-ico">✍️</div><div><h2>Assinaturas</h2></div></div>
+        <div class="card-body">
+          <div class="alerta-info">Assinatura do colaborador confirma ciência e concordância com o PDI.</div>
+          <div class="sig-grid">
+            <div class="sig-box"><div class="sig-hdr">✍ Gestor / Líder</div><div class="sig-body">
+              <div class="f" style="margin-bottom:8px"><label>Nome</label><input type="text" id="sig-g-nome" placeholder="Nome completo" oninput="salvar()"></div>
+              <div class="canvas-wrap"><canvas class="sig-cv" id="sig-gestor" width="380" height="100"></canvas></div>
+              <div class="sig-acts"><button class="btn-clr" onclick="limparSig('sig-gestor')">🗑 Limpar</button></div>
+              <div class="f" style="margin-top:8px"><label>Data</label><input type="date" id="sig-g-data" onchange="salvar()"></div>
+            </div></div>
+            <div class="sig-box"><div class="sig-hdr">✍ Colaborador</div><div class="sig-body">
+              <div class="f" style="margin-bottom:8px"><label>Nome</label><input type="text" id="sig-c-nome" placeholder="Nome completo" oninput="salvar()"></div>
+              <div class="canvas-wrap"><canvas class="sig-cv" id="sig-colab" width="380" height="100"></canvas></div>
+              <div class="sig-acts"><button class="btn-clr" onclick="limparSig('sig-colab')">🗑 Limpar</button></div>
+              <div class="f" style="margin-top:8px"><label>Data</label><input type="date" id="sig-c-data" onchange="salvar()"></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTÓRICO -->
+<div class="view" id="view-hist">
+<div class="main">
+  <div class="hist-bar">
+    <input class="hist-search" type="text" id="hist-search" placeholder="🔍  Buscar colaborador…" oninput="renderHist()">
+    <select class="hist-sel" id="hf-uni" onchange="renderHist()"><option value="">Todas unidades</option><option>Chapecó</option><option>Umuarama</option><option>Maravilha</option><option>Campo Mourão</option></select>
+    <select class="hist-sel" id="hf-tipo" onchange="renderHist()"><option value="">Todos os tipos</option><option value="padrao">Operacional</option><option value="supervisores">Supervisor</option><option value="gerentes">Gerente</option><option value="diretores">Diretor</option><option value="sucessores">Sucessor</option></select>
+  </div>
+  <div id="hist-content"></div>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="view" id="view-admin">
+<div class="main">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico">👥</div><div><h2>Gestão de Usuários</h2><div class="sub">Cadastrado pelo RH — acesso restrito</div></div></div>
+    <div class="card-body">
+      <div class="fg c3" style="margin-bottom:14px">
+        <div class="f"><label>Usuário *</label><input type="text" id="nu-user" placeholder="nome.sobrenome"></div>
+        <div class="f"><label>Senha *</label><input type="password" id="nu-pass" placeholder="Mínimo 6 caracteres"></div>
+        <div class="f"><label>Perfil *</label>
+          <select id="nu-perfil"><option value="">Selecione…</option><option value="gestor">Gestor</option><option value="diretoria">Diretoria</option><option value="rh">RH</option></select></div>
+      </div>
+      <div class="fg c2" style="margin-bottom:14px">
+        <div class="f"><label>Nome Completo</label><input type="text" id="nu-nome" placeholder="Nome para exibição"></div>
+        <div class="f"><label>Unidade</label>
+          <select id="nu-uni"><option value="">Todas (RH/Diretoria)</option><option>Chapecó</option><option>Umuarama</option><option>Maravilha</option><option>Campo Mourão</option></select></div>
+      </div>
+      <button class="btn btn-fin" onclick="criarUsuario()">+ Criar Usuário</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico">📋</div><div><h2>Usuários Cadastrados</h2></div></div>
+    <div id="lista-usuarios"><div style="padding:16px;color:var(--g3);font-size:13px">Carregando…</div></div>
+  </div>
+</div>
+</div>
+
+</div><!-- /app-screen -->
+
+<!-- ACTION BAR -->
+<div class="action-bar" id="action-bar" style="display:none">
+  <div class="save-info" id="save-info">Rascunho local</div>
+  <div class="action-btns">
+    <button class="btn btn-sec" id="btn-prev" onclick="prevStep()" style="display:none">← Anterior</button>
+    <button class="btn btn-sec" onclick="limparTudo()">🗑 Novo</button>
+    <button class="btn btn-prn" onclick="imprimirPDF()">🖨 PDF</button>
+    <button class="btn btn-warn" id="btn-salvar-edicao" style="display:none" onclick="salvarEdicao()">💾 Salvar Edição</button>
+    <button class="btn btn-fin" id="btn-fin" onclick="finalizar()">✅ Finalizar e Arquivar</button>
+    <button class="btn btn-prim" id="btn-next" onclick="nextStep()">Próximo →</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// SUPABASE
+// ═══════════════════════════════════════
+const { createClient } = supabase;
+const sb = createClient('https://wqgxultmvfcpwprrfjjp.supabase.co', 'sb_publishable_yxR3TQ21BKylYFGP-1dxfw_jyEZaXvt');
+
+// ═══════════════════════════════════════
+// DADOS DE COMPETÊNCIAS
+// ═══════════════════════════════════════
+const TIPOS_INFO = {
+  padrao:      {label:'Colaborador Operacional',icon:'👷',css:'tipo-padrao'},
+  supervisores:{label:'Supervisor',icon:'🔧',css:'tipo-supervisores'},
+  gerentes:    {label:'Gerente',icon:'📋',css:'tipo-gerentes'},
+  diretores:   {label:'Diretor',icon:'🏛️',css:'tipo-diretores'},
+  sucessores:  {label:'Potencial Sucessor',icon:'🌟',css:'tipo-sucessores'}
+};
+const CONCEITOS = {1:'Não atende',2:'Atende parcialmente',3:'Atende',4:'Atende e faz além',5:'Supera'};
+const CONC_SHORT = {1:'Não atende',2:'Parcial',3:'Atinge',4:'Destaque',5:'Supera'};
+
+const COMP_BASE = [
+  {cat:'Respeito',items:[{id:'resp-1',sub:'Relacionamento',desc:'Relaciona-se de maneira educada com as outras pessoas'},{id:'resp-2',sub:'Diversidade',desc:'Lida de forma tranquila com opiniões divergentes'}]},
+  {cat:'Qualidade',items:[{id:'qual-1',sub:'Processos',desc:'Segue as orientações de qualidade em todos os processos'},{id:'qual-2',sub:'Eficácia',desc:'Realiza atividades de forma eficaz sem gerar retrabalhos'}]},
+  {cat:'Eficiência',items:[{id:'efic-1',sub:'Metas e Prazos',desc:'Cumpre metas e prazos de entrega com consistência'}]},
+  {cat:'Comunicação',items:[{id:'com-1',sub:'Clareza',desc:'Transmite ideias e informações de forma clara e concisa'},{id:'com-2',sub:'Escuta Ativa',desc:'Ouve colegas e clientes com atenção e respeito'}]},
+  {cat:'Proatividade',items:[{id:'pro-1',sub:'Conhecimento',desc:'Busca conhecimento relacionado às suas atividades'},{id:'pro-2',sub:'Iniciativa',desc:'Busca alternativas e estratégias para melhores resultados'}]},
+  {cat:'Trabalho em Equipe',items:[{id:'team-1',sub:'Colaboração',desc:'Possui tratativas que instigam o trabalho em equipe'},{id:'team-2',sub:'Relacionamento',desc:'Mantém bom relacionamento com colegas, líderes e clientes'}]},
+  {cat:'Melhoria Constante',items:[{id:'mel-1',sub:'Aprendizado',desc:'Busca conhecimento de forma contínua'},{id:'mel-2',sub:'Melhoria',desc:'Analisa e propõe melhorias para o crescimento do Grupo'}]}
+];
+const NOR_BASE = [{id:'nor-1',desc:'Possui menos de 3% de absenteísmo'},{id:'nor-2',desc:'Atingiu a meta de horas de treinamento'},{id:'nor-3',desc:'Não possui advertências disciplinares no período'}];
+const ESC_BASE = [{id:'esc-1',desc:'Possui escolaridade mínima exigida para o cargo'}];
+const COMP_LIDER = {
+  diretores:   {titulo:'Liderança Estratégica',icon:'🏛️',items:[{id:'lid-1',sub:'Visão de Negócio',desc:'Demonstra visão estratégica clara do mercado e do Grupo'},{id:'lid-2',sub:'Decisão sob Pressão',desc:'Toma decisões assertivas em situações de alta pressão'},{id:'lid-3',sub:'Gestão de Resultados',desc:'Garante entrega de resultados do grupo com consistência'},{id:'lid-4',sub:'Desenvolvimento de Líderes',desc:'Identifica e desenvolve ativamente líderes na organização'},{id:'lid-5',sub:'Cultura Organizacional',desc:'Promove e protege ativamente a cultura e valores do Grupo'}]},
+  gerentes:    {titulo:'Liderança Tática',icon:'📋',items:[{id:'lid-1',sub:'Gestão de Equipe',desc:'Organiza, direciona e engaja a equipe para atingimento de metas'},{id:'lid-2',sub:'Planejamento',desc:'Planeja ações com clareza e garante execução no prazo'},{id:'lid-3',sub:'Indicadores',desc:'Monitora KPIs e age preventivamente em desvios'},{id:'lid-4',sub:'Desenvolvimento',desc:'Acompanha o crescimento individual de cada membro'},{id:'lid-5',sub:'Comunicação',desc:'Mantém a direção informada com clareza'}]},
+  supervisores:{titulo:'Liderança Operacional',icon:'🔧',items:[{id:'lid-1',sub:'Organização',desc:'Distribui e organiza as atividades da equipe eficientemente'},{id:'lid-2',sub:'Acompanhamento',desc:'Acompanha diariamente a execução e desempenho da equipe'},{id:'lid-3',sub:'Conflitos',desc:'Identifica e resolve conflitos de forma construtiva'},{id:'lid-4',sub:'Feedback',desc:'Fornece feedback claro e frequente à equipe'},{id:'lid-5',sub:'Processos',desc:'Garante que a equipe siga os processos e padrões de qualidade'}]},
+  sucessores:  {titulo:'Potencial de Liderança',icon:'🌟',items:[{id:'lid-1',sub:'Influência',desc:'Influencia positivamente o comportamento e engajamento do grupo'},{id:'lid-2',sub:'Visão Sistêmica',desc:'Compreende o impacto das suas ações nos outros departamentos'},{id:'lid-3',sub:'Responsabilidade',desc:'Demonstra disposição e maturidade para assumir mais responsabilidades'},{id:'lid-4',sub:'Aprendizado',desc:'Absorve novos conhecimentos com rapidez e aplicação'},{id:'lid-5',sub:'Maturidade Emocional',desc:'Mantém equilíbrio em situações de conflito e pressão'}]}
+};
+const PESOS = {
+  padrao:      {comp:.75,lid:0,nor:.20,esc:.05},
+  supervisores:{comp:.50,lid:.30,nor:.15,esc:.05},
+  gerentes:    {comp:.50,lid:.30,nor:.15,esc:.05},
+  diretores:   {comp:.50,lid:.30,nor:.15,esc:.05},
+  sucessores:  {comp:.50,lid:.30,nor:.15,esc:.05}
+};
+
+// ═══════════════════════════════════════
+// ESTADO
+// ═══════════════════════════════════════
+let curUser = null; // {id, username, nome, perfil, unidade}
+let curStep = 0;
+let notas = {};
+let pdiCount = 0;
+let nivelAtual = '';
+let modoEdicao = false;
+let editAvalId = null;
+const SK_DRAFT = 'sp_draft_v5';
+
+// ═══════════════════════════════════════
+// SETUP SUPABASE TABLES (primeira execução)
+// ═══════════════════════════════════════
+async function setupTables() {
+  // Cria tabelas via RPC se não existirem
+  // Usaremos chamadas REST diretas
+  await sb.from('usuarios').select('id').limit(1).maybeSingle();
+  await sb.from('avaliacoes').select('id').limit(1).maybeSingle();
+}
+
+// ═══════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════
+async function fazerLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  const btn = document.getElementById('btn-login');
+  if (!username || !pass) { errEl.textContent = 'Preencha usuário e senha.'; errEl.classList.add('show'); return; }
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  try {
+    const { data, error } = await sb.from('usuarios').select('*').eq('username', username).eq('ativo', true).single();
+    if (error || !data) throw new Error('Usuário não encontrado.');
+    // Verificar senha (hash simples com btoa para demo — em produção use bcrypt via Edge Function)
+    const hashSenha = btoa(pass + '_sperandio_salt');
+    if (data.senha_hash !== hashSenha) throw new Error('Senha incorreta.');
+    curUser = data;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    document.getElementById('action-bar').style.display = 'flex';
+    renderUserHeader();
+    if (curUser.perfil === 'rh') document.getElementById('tab-admin').style.display = '';
+    switchView('dash');
+    carregarRascunho();
+    atualizarBadge();
+  } catch(e) {
+    errEl.textContent = e.message || 'Erro ao entrar.';
+    errEl.classList.add('show');
+  }
+  btn.disabled = false; btn.textContent = 'Entrar';
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Enter' && document.getElementById('login-screen').style.display!=='none') fazerLogin(); });
+
+function fazerLogout() {
+  curUser = null;
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-err').classList.remove('show');
+  document.getElementById('action-bar').style.display = 'none';
+}
+
+function renderUserHeader() {
+  document.getElementById('hdr-user').textContent = curUser.nome || curUser.username;
+  const badge = document.getElementById('hdr-role-badge');
+  const map = {rh:'rb-rh',diretoria:'rb-diretoria',gestor:'rb-gestor'};
+  badge.className = 'role-badge ' + (map[curUser.perfil] || 'rb-gestor');
+  badge.textContent = {rh:'RH',diretoria:'Diretoria',gestor:'Gestor'}[curUser.perfil] || curUser.perfil;
+}
+
+// ═══════════════════════════════════════
+// ADMIN — USUÁRIOS
+// ═══════════════════════════════════════
+async function criarUsuario() {
+  const username = document.getElementById('nu-user').value.trim();
+  const pass = document.getElementById('nu-pass').value;
+  const perfil = document.getElementById('nu-perfil').value;
+  const nome = document.getElementById('nu-nome').value.trim();
+  const uni = document.getElementById('nu-uni').value;
+  if (!username || !pass || !perfil) { showToast('Preencha usuário, senha e perfil.', 'err'); return; }
+  if (pass.length < 6) { showToast('Senha mínima: 6 caracteres.', 'err'); return; }
+  const senha_hash = btoa(pass + '_sperandio_salt');
+  const { error } = await sb.from('usuarios').insert({ username, senha_hash, perfil, nome: nome || username, unidade: uni || null, ativo: true });
+  if (error) { showToast('Erro: ' + (error.message || 'Verifique os dados.'), 'err'); return; }
+  showToast('✅ Usuário criado!');
+  ['nu-user','nu-pass','nu-nome'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('nu-perfil').value = '';
+  document.getElementById('nu-uni').value = '';
+  carregarUsuarios();
+}
+
+async function carregarUsuarios() {
+  const { data, error } = await sb.from('usuarios').select('*').eq('ativo', true).order('nome');
+  if (error || !data) return;
+  const perfilLabel = {rh:'RH',diretoria:'Diretoria',gestor:'Gestor'};
+  const corPerfil = {rh:'#1B6B4A',diretoria:'#B85C1A',gestor:'#2E75B6'};
+  document.getElementById('lista-usuarios').innerHTML = data.length
+    ? data.map(u => `<div class="user-row">
+        <div class="user-info">
+          <div class="user-av" style="background:${corPerfil[u.perfil]||'#888'}">${(u.nome||u.username)[0].toUpperCase()}</div>
+          <div>
+            <div style="font-weight:600">${u.nome||u.username}</div>
+            <div style="font-size:11.5px;color:var(--g3)">${u.username} · ${perfilLabel[u.perfil]||u.perfil} ${u.unidade?'· '+u.unidade:''}</div>
+          </div>
+        </div>
+        <button class="btn-del" onclick="desativarUsuario('${u.id}')">Remover</button>
+      </div>`).join('')
+    : '<div style="padding:16px;color:var(--g3);font-size:13px">Nenhum usuário cadastrado.</div>';
+}
+
+async function desativarUsuario(id) {
+  if (!confirm('Remover este usuário?')) return;
+  await sb.from('usuarios').update({ativo:false}).eq('id', id);
+  carregarUsuarios();
+}
+
+// ═══════════════════════════════════════
+// VIEW / STEPPER
+// ═══════════════════════════════════════
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('tab-'+v).classList.add('active');
+  document.getElementById('action-bar').style.display = v === 'form' ? '' : 'none';
+  if (v === 'hist') renderHist();
+  if (v === 'dash') renderDash();
+  if (v === 'admin') carregarUsuarios();
+}
+
+function goStep(n) {
+  document.querySelectorAll('.sp').forEach((p,i) => p.classList.toggle('active', i===n));
+  document.querySelectorAll('.step').forEach((s,i) => { s.classList.remove('active','done'); if(i===n) s.classList.add('active'); else if(i<n) s.classList.add('done'); });
+  curStep = n;
+  document.getElementById('btn-prev').style.display = n > 0 ? '' : 'none';
+  document.getElementById('btn-next').style.display = n < 4 ? '' : 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function nextStep() { if(curStep<4) goStep(curStep+1); }
+function prevStep() { if(curStep>0) goStep(curStep-1); }
+
+// ═══════════════════════════════════════
+// COMPETÊNCIAS
+// ═══════════════════════════════════════
+function aplicarFormulario() {
+  const nivel = document.getElementById('colab-nivel').value;
+  if (!nivel) return;
+  nivelAtual = nivel;
+  notas = {};
+  renderCompetencias(nivel);
+  const ti = TIPOS_INFO[nivel];
+  document.getElementById('tipo-preview').innerHTML = ti ? `<span class="tipo-badge ${ti.css}">${ti.icon} Formulário: ${ti.label}</span>` : '';
+  const fb = document.getElementById('fb-tipo-badge');
+  if (fb && ti) fb.innerHTML = `<span class="tipo-badge ${ti.css}" style="margin-bottom:12px;display:inline-flex">${ti.icon} ${ti.label}</span>`;
+  salvar();
+}
+
+function renderCompetencias(nivel) {
+  const c = document.getElementById('comp-container');
+  const p = PESOS[nivel] || PESOS.padrao;
+  const ti = TIPOS_INFO[nivel] || TIPOS_INFO.padrao;
+  const lid = COMP_LIDER[nivel];
+  let html = `<div class="card"><div class="card-hdr"><div class="card-ico">📋</div><div><h2>Avaliação de Competências</h2><div class="sub">${ti.icon} ${ti.label}</div></div></div><div class="card-body">
+  <div class="alerta"><strong>Escala:</strong> 1 Não atende · 2 Atende parcialmente · 3 Atende · 4 Atende e faz além · 5 Supera expectativas</div>`;
+
+  const buildTable = (rows, cols=4) => `<table class="comp-table"><thead><tr><th style="width:22%">Competência</th><th>Comportamento</th><th style="width:120px">Nota</th>${cols===4?'<th style="width:150px">Comentário</th>':''}</tr></thead><tbody>${rows}</tbody></table>`;
+
+  let rows = '';
+  COMP_BASE.forEach(cat => {
+    rows += `<tr><td class="comp-cat" colspan="4">${cat.cat}</td></tr>`;
+    cat.items.forEach(it => {
+      rows += `<tr><td class="comp-sub">${it.sub}</td><td>${it.desc}</td><td><div class="nota-sel" id="ns-${it.id}">${[1,2,3,4,5].map(n=>`<button onclick="sn('${it.id}',${n})">${n}</button>`).join('')}</div></td><td><input type="text" id="com-${it.id}" placeholder="…" oninput="salvar()"></td></tr>`;
+    });
+  });
+  html += `<div class="sec-label">Competências Comportamentais <span style="font-weight:400">(peso ${Math.round(p.comp*100)}%)</span></div>${buildTable(rows)}`;
+
+  if (lid) {
+    let lrows = '';
+    lid.items.forEach(it => {
+      lrows += `<tr><td class="comp-sub">${it.sub}</td><td>${it.desc}</td><td><div class="nota-sel" id="ns-${it.id}">${[1,2,3,4,5].map(n=>`<button onclick="sn('${it.id}',${n})">${n}</button>`).join('')}</div></td><td><input type="text" id="com-${it.id}" placeholder="…" oninput="salvar()"></td></tr>`;
+    });
+    html += `<div class="sec-label" style="margin-top:6px">${lid.icon} ${lid.titulo} <span style="font-weight:400">(peso 30%)</span></div>${buildTable(lrows)}`;
+  }
+
+  let nrows = '';
+  NOR_BASE.forEach(it => { nrows += `<tr><td colspan="2">${it.desc}</td><td><div class="nota-sel" id="ns-${it.id}">${[1,2,3,4,5].map(n=>`<button onclick="sn('${it.id}',${n})">${n}</button>`).join('')}</div></td><td><input type="text" id="com-${it.id}" placeholder="…" oninput="salvar()"></td></tr>`; });
+  html += `<div class="sec-label">Normas Internas <span style="font-weight:400">(peso ${Math.round(p.nor*100)}%)</span></div><table class="comp-table"><thead><tr><th colspan="2">Critério</th><th style="width:120px">Nota</th><th style="width:150px">Comentário</th></tr></thead><tbody>${nrows}</tbody></table>`;
+
+  let erows = '';
+  ESC_BASE.forEach(it => { erows += `<tr><td colspan="2">${it.desc}</td><td><div class="nota-sel" id="ns-${it.id}">${[1,2,3,4,5].map(n=>`<button onclick="sn('${it.id}',${n})">${n}</button>`).join('')}</div></td><td><input type="text" id="com-${it.id}" placeholder="…" oninput="salvar()"></td></tr>`; });
+  html += `<div class="sec-label">Escolaridade <span style="font-weight:400">(peso 5%)</span></div><table class="comp-table"><thead><tr><th colspan="2">Critério</th><th style="width:120px">Nota</th><th style="width:150px">Comentário</th></tr></thead><tbody>${erows}</tbody></table>`;
+
+  const nBlocos = lid ? 4 : 3;
+  html += `<div class="pesos-wrap p${nBlocos}">
+    <div class="peso-card"><div class="peso-val" id="media-comp">—</div><div class="peso-lbl">Comp. (${Math.round(p.comp*100)}%)</div><div class="peso-nota" id="pond-comp"></div></div>
+    ${lid ? `<div class="peso-card"><div class="peso-val" id="media-lid">—</div><div class="peso-lbl">Liderança (30%)</div><div class="peso-nota" id="pond-lid"></div></div>` : ''}
+    <div class="peso-card"><div class="peso-val" id="media-nor">—</div><div class="peso-lbl">Normas (${Math.round(p.nor*100)}%)</div><div class="peso-nota" id="pond-nor"></div></div>
+    <div class="peso-card"><div class="peso-val" id="media-esc">—</div><div class="peso-lbl">Escolaridade (5%)</div><div class="peso-nota" id="pond-esc"></div></div>
+  </div>
+  <div class="nota-final-box"><div><div style="font-size:13px;font-weight:500">Média Geral Ponderada</div><div class="nf-c" id="nf-conceito">Preencha as notas</div></div><div class="nf-n" id="nf-num">—</div></div>
+  </div></div>`;
+
+  c.innerHTML = html;
+  Object.entries(notas).forEach(([id,val]) => { if(val) aplicarBotao(id, val); });
+}
+
+function aplicarBotao(id, val) {
+  document.querySelectorAll(`#ns-${id} button`).forEach((b,i) => { b.className = (i+1===val) ? `s${val}` : ''; });
+}
+
+function sn(id, val) { notas[id] = val; aplicarBotao(id, val); calcMedia(); salvar(); }
+
+function getIdsForNivel(nivel) {
+  const baseIds = COMP_BASE.flatMap(c => c.items.map(i => i.id));
+  const norIds = NOR_BASE.map(i => i.id);
+  const escIds = ESC_BASE.map(i => i.id);
+  const lidIds = COMP_LIDER[nivel] ? COMP_LIDER[nivel].items.map(i => i.id) : [];
+  return { baseIds, norIds, escIds, lidIds };
+}
+
+function calcMedia() {
+  const nivel = nivelAtual || 'padrao';
+  const p = PESOS[nivel] || PESOS.padrao;
+  const { baseIds, norIds, escIds, lidIds } = getIdsForNivel(nivel);
+  const avg = ids => { const v = ids.map(id => notas[id]||0).filter(x=>x>0); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  const mc = avg(baseIds), mn = avg(norIds), me = avg(escIds), ml = lidIds.length ? avg(lidIds) : null;
+  const setEl = (id,v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
+  setEl('media-comp', mc!=null?mc.toFixed(2):'—'); setEl('media-nor', mn!=null?mn.toFixed(2):'—'); setEl('media-esc', me!=null?me.toFixed(2):'—');
+  if (document.getElementById('media-lid')) setEl('media-lid', ml!=null?ml.toFixed(2):'—');
+  const pc=mc!=null?mc*p.comp:null, pn=mn!=null?mn*p.nor:null, pe=me!=null?me*p.esc:null, pl=ml!=null?ml*p.lid:null;
+  setEl('pond-comp', pc!=null?`Pts: ${pc.toFixed(2)}`:''); setEl('pond-nor', pn!=null?`Pts: ${pn.toFixed(2)}`:''); setEl('pond-esc', pe!=null?`Pts: ${pe.toFixed(2)}`:'');
+  if (document.getElementById('pond-lid')) setEl('pond-lid', pl!=null?`Pts: ${pl.toFixed(2)}`:'');
+  const partes = [pc,pn,pe]; if(p.lid>0) partes.push(pl);
+  if (partes.some(v=>v==null)) { setEl('nf-num','—'); setEl('nf-conceito','Complete todas as seções'); return; }
+  const total = partes.reduce((a,b)=>a+b,0);
+  setEl('nf-num', total.toFixed(2)); setEl('nf-conceito', CONCEITOS[Math.round(total)]||'');
+}
+
+function getNotaFinal() {
+  const nivel = nivelAtual||'padrao';
+  const p = PESOS[nivel]||PESOS.padrao;
+  const {baseIds,norIds,escIds,lidIds} = getIdsForNivel(nivel);
+  const avg = ids => { const v=ids.map(id=>notas[id]||0).filter(x=>x>0); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+  const mc=avg(baseIds),mn=avg(norIds),me=avg(escIds),ml=lidIds.length?avg(lidIds):null;
+  if(mc==null||mn==null||me==null) return null;
+  if(p.lid>0&&ml==null) return null;
+  return +(mc*p.comp+mn*p.nor+me*p.esc+(p.lid>0?ml*p.lid:0)).toFixed(2);
+}
+
+// ═══════════════════════════════════════
+// PDI
+// ═══════════════════════════════════════
+function addPDI(d) {
+  if(pdiCount>=5){showToast('Máximo de 5 ações.');return;}
+  pdiCount++;const n=pdiCount;d=d||{};
+  const div=document.createElement('div');div.className='pdi-item';div.id=`pdi-${n}`;
+  div.innerHTML=`<div class="pdi-hdr"><div class="pdi-n">${n}</div><div class="pdi-l">Ação ${n}</div><button class="btn-rm" onclick="rmPDI(${n})">×</button></div>
+  <div class="fg c2" style="margin-bottom:10px"><div class="f"><label>Ação *</label><textarea id="pdi-${n}-acao" style="min-height:52px" oninput="salvar()">${d.acao||''}</textarea></div><div class="f"><label>Responsável</label><input type="text" id="pdi-${n}-resp" value="${d.resp||''}" placeholder="Nome" oninput="salvar()"></div></div>
+  <div class="fg c3"><div class="f"><label>Prazo</label><input type="date" id="pdi-${n}-prazo" value="${d.prazo||''}" onchange="salvar()"></div><div class="f"><label>Indicador de Sucesso</label><input type="text" id="pdi-${n}-ind" value="${d.ind||''}" placeholder="Como medir?" oninput="salvar()"></div>
+  <div class="f"><label>Tipo</label><select id="pdi-${n}-tipo" onchange="salvar()"><option value="">Selecione…</option><option value="quantitativo" ${d.tipo==='quantitativo'?'selected':''}>📊 Quantitativo</option><option value="comportamental" ${d.tipo==='comportamental'?'selected':''}>👁 Comportamental</option><option value="cultural" ${d.tipo==='cultural'?'selected':''}>🤝 Cultural</option><option value="tecnico" ${d.tipo==='tecnico'?'selected':''}>⚙️ Técnico</option></select></div></div>`;
+  document.getElementById('pdi-container').appendChild(div);
+  if(pdiCount>=5) document.getElementById('btn-add-pdi').style.display='none';
+}
+function rmPDI(n) {
+  const el=document.getElementById(`pdi-${n}`);if(el){el.remove();pdiCount--;}
+  document.querySelectorAll('.pdi-item').forEach((item,idx)=>{item.querySelector('.pdi-n').textContent=idx+1;item.querySelector('.pdi-l').textContent=`Ação ${idx+1}`;}); 
+  document.getElementById('btn-add-pdi').style.display='';salvar();
+}
+
+// ═══════════════════════════════════════
+// CANVAS / ASSINATURAS
+// ═══════════════════════════════════════
+function setupCanvas(id) {
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');let drawing=false;
+  const pos=e=>{const r=c.getBoundingClientRect(),sx=c.width/r.width,sy=c.height/r.height;return e.touches?{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy}:{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};};
+  c.addEventListener('mousedown',e=>{drawing=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.x,p.y);});
+  c.addEventListener('mousemove',e=>{if(!drawing)return;const p=pos(e);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#1A1A1A';ctx.lineTo(p.x,p.y);ctx.stroke();});
+  c.addEventListener('mouseup',()=>{drawing=false;salvar();});c.addEventListener('mouseleave',()=>drawing=false);
+  c.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.x,p.y);},{passive:false});
+  c.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#1A1A1A';ctx.lineTo(p.x,p.y);ctx.stroke();},{passive:false});
+  c.addEventListener('touchend',()=>{drawing=false;salvar();});
+}
+function limparSig(id){document.getElementById(id).getContext('2d').clearRect(0,0,380,100);salvar();}
+
+// ═══════════════════════════════════════
+// COLETA / CARGA
+// ═══════════════════════════════════════
+function gv(id){const e=document.getElementById(id);return e?e.value:'';}
+function sv(id,val){const e=document.getElementById(id);if(e&&val!=null)e.value=val;}
+
+function coletarDados() {
+  const nivel = nivelAtual||'padrao';
+  const {baseIds,norIds,escIds,lidIds} = getIdsForNivel(nivel);
+  const allIds = [...baseIds,...norIds,...escIds,...lidIds];
+  const coms = {};allIds.forEach(id=>{coms[id]=gv(`com-${id}`);}); 
+  const pdiItems=[];
+  document.querySelectorAll('.pdi-item').forEach((_,idx)=>{const n=idx+1;pdiItems.push({acao:gv(`pdi-${n}-acao`),resp:gv(`pdi-${n}-resp`),prazo:gv(`pdi-${n}-prazo`),ind:gv(`pdi-${n}-ind`),tipo:gv(`pdi-${n}-tipo`)});});
+  return {
+    nivel, gestor_id: curUser?.id, gestor_username: curUser?.username, gestor_nome: curUser?.nome,
+    colab_nome:gv('colab-nome'),colab_cargo:gv('colab-cargo'),colab_uni:gv('colab-uni'),colab_depto:gv('colab-depto'),colab_admissao:gv('colab-admissao'),
+    ciclo:gv('ciclo'),reuniao:gv('data-reuniao'),periodo:gv('periodo'),gestor_avaliador:gv('gestor-nome'),
+    notas:{...notas},coms,nota_final:getNotaFinal(),
+    feedback:{pos1:gv('fb-pos-1'),pos2:gv('fb-pos-2'),pos3:gv('fb-pos-3'),dev1:gv('fb-dev-1'),dev2:gv('fb-dev-2'),geral:gv('fb-geral')},
+    pdi:pdiItems,pdi_checkin:gv('pdi-checkin'),
+    sig_g_nome:gv('sig-g-nome'),sig_g_data:gv('sig-g-data'),sig_g:document.getElementById('sig-gestor')?.toDataURL()||'',
+    sig_c_nome:gv('sig-c-nome'),sig_c_data:gv('sig-c-data'),sig_c:document.getElementById('sig-colab')?.toDataURL()||''
+  };
+}
+
+let saveTimer=null;
+function salvar(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{localStorage.setItem(SK_DRAFT,JSON.stringify(coletarDados()));document.getElementById('save-info').innerHTML=`Rascunho local · <span>${new Date().toLocaleTimeString('pt-BR')}</span>`;calcMedia();atualizarProg();}catch(e){console.warn(e);}
+  },600);
+}
+
+function carregarRascunho(){
+  try{const raw=localStorage.getItem(SK_DRAFT);if(!raw)return;const d=JSON.parse(raw);carregarForm(d);}catch(e){}
+}
+
+function carregarForm(d){
+  if(!d)return;
+  if(d.nivel){nivelAtual=d.nivel;sv('colab-nivel',d.nivel);renderCompetencias(d.nivel);const ti=TIPOS_INFO[d.nivel];document.getElementById('tipo-preview').innerHTML=ti?`<span class="tipo-badge ${ti.css}">${ti.icon} Formulário: ${ti.label}</span>`:'';}
+  sv('colab-nome',d.colab_nome);sv('colab-cargo',d.colab_cargo);sv('colab-uni',d.colab_uni);sv('colab-depto',d.colab_depto);sv('colab-admissao',d.colab_admissao);sv('ciclo',d.ciclo);sv('data-reuniao',d.reuniao);sv('periodo',d.periodo);sv('gestor-nome',d.gestor_avaliador);
+  if(d.notas)Object.entries(d.notas).forEach(([id,val])=>{if(val){notas[id]=val;aplicarBotao(id,val);}});
+  if(d.coms)Object.entries(d.coms).forEach(([id,val])=>sv(`com-${id}`,val));
+  calcMedia();
+  if(d.feedback){sv('fb-pos-1',d.feedback.pos1);sv('fb-pos-2',d.feedback.pos2);sv('fb-pos-3',d.feedback.pos3);sv('fb-dev-1',d.feedback.dev1);sv('fb-dev-2',d.feedback.dev2);sv('fb-geral',d.feedback.geral);}
+  if(d.pdi&&d.pdi.length){pdiCount=0;document.getElementById('pdi-container').innerHTML='';d.pdi.forEach(p=>addPDI(p));document.getElementById('btn-add-pdi').style.display=pdiCount>=5?'none':'';}
+  sv('pdi-checkin',d.pdi_checkin);
+  sv('sig-g-nome',d.sig_g_nome);sv('sig-g-data',d.sig_g_data);sv('sig-c-nome',d.sig_c_nome);sv('sig-c-data',d.sig_c_data);
+  ['gestor','colab'].forEach(k=>{const sig=d[k==='gestor'?'sig_g':'sig_c'];if(sig&&sig!=='data:,'){const img=new Image();img.onload=()=>document.getElementById('sig-'+k).getContext('2d').drawImage(img,0,0);img.src=sig;}});
+  atualizarProg();
+}
+
+// ═══════════════════════════════════════
+// FINALIZAR / SALVAR NO SUPABASE
+// ═══════════════════════════════════════
+async function finalizar(){
+  const d=coletarDados();
+  if(!d.colab_nome.trim()){showToast('Preencha o nome do colaborador.','err');return;}
+  if(!d.nivel){showToast('Selecione o nível/tipo.','err');return;}
+  if(!confirm(`Finalizar e arquivar avaliação de ${d.colab_nome}?`))return;
+  document.getElementById('btn-fin').disabled=true;document.getElementById('btn-fin').textContent='Salvando…';
+  const {error}=await sb.from('avaliacoes').insert(d);
+  document.getElementById('btn-fin').disabled=false;document.getElementById('btn-fin').textContent='✅ Finalizar e Arquivar';
+  if(error){showToast('Erro ao salvar: '+(error.message||'tente novamente'),'err');return;}
+  localStorage.removeItem(SK_DRAFT);
+  showToast(`✅ Avaliação de ${d.colab_nome} arquivada!`);
+  atualizarBadge();
+  setTimeout(()=>limparFormSilencioso(),600);
+}
+
+async function salvarEdicao(){
+  const d=coletarDados();
+  const {error}=await sb.from('avaliacoes').update({...d,editado_em:new Date().toISOString()}).eq('id',editAvalId);
+  if(error){showToast('Erro ao salvar edição.','err');return;}
+  showToast('✅ Edição salva!');sairModoEdicao();renderHist();
+}
+
+function sairModoEdicao(){
+  modoEdicao=false;editAvalId=null;
+  document.getElementById('edit-banner').classList.remove('show');
+  document.getElementById('btn-fin').style.display='';document.getElementById('btn-salvar-edicao').style.display='none';
+  limparFormSilencioso();
+}
+
+// ═══════════════════════════════════════
+// HISTÓRICO
+// ═══════════════════════════════════════
+async function renderHist(){
+  if(!curUser)return;
+  const busca=(document.getElementById('hist-search').value||'').toLowerCase();
+  const fUni=document.getElementById('hf-uni').value;
+  const fTipo=document.getElementById('hf-tipo').value;
+
+  let query=sb.from('avaliacoes').select('*').order('created_at',{ascending:false});
+  // Controle de acesso por perfil
+  if(curUser.perfil==='gestor') query=query.eq('gestor_id',curUser.id);
+  // rh e diretoria veem tudo
+  if(fUni) query=query.eq('colab_uni',fUni);
+  if(fTipo) query=query.eq('nivel',fTipo);
+
+  const {data,error}=await query;
+  const container=document.getElementById('hist-content');
+  if(error||!data||!data.length){container.innerHTML=`<div class="empty"><div class="ei">📭</div><p>Nenhuma avaliação encontrada.</p></div>`;return;}
+
+  let items=data;
+  if(busca) items=items.filter(a=>(a.colab_nome||'').toLowerCase().includes(busca)||(a.colab_uni||'').toLowerCase().includes(busca)||(a.colab_cargo||'').toLowerCase().includes(busca));
+
+  container.innerHTML=items.map(a=>buildAvalCard(a)).join('');
+  document.querySelectorAll('.aval-hdr').forEach(hdr=>{
+    hdr.addEventListener('click',()=>{const card=hdr.closest('.aval-card');card.classList.toggle('open');});
+  });
+  document.querySelectorAll('.btn-edit-aval').forEach(btn=>{
+    btn.addEventListener('click',e=>{e.stopPropagation();editarAvaliacao(btn.dataset.id);});
+  });
+}
+
+function buildAvalCard(a){
+  const ti=TIPOS_INFO[a.nivel]||TIPOS_INFO.padrao;
+  const nf=a.nota_final;
+  const nc=nf?CONC_SHORT[Math.round(nf)]||'':'—';
+  const cor=notaColor(nf);
+  const dt=a.reuniao||a.created_at?.slice(0,10)||'—';
+  const canEdit=curUser.perfil==='rh'||curUser.perfil==='diretoria'||a.gestor_id===curUser.id;
+  const tipoInd={quantitativo:'📊',comportamental:'👁',cultural:'🤝',tecnico:'⚙️'};
+  return`<div class="aval-card" id="ac-${a.id}">
+    <div class="aval-hdr">
+      <div><div class="aval-nome">${a.colab_nome||'—'}</div><div class="aval-meta"><span class="tipo-badge ${ti.css}" style="font-size:10px;padding:1px 7px">${ti.icon} ${ti.label}</span> · ${a.colab_cargo||'—'} · ${a.colab_uni||'—'} · ${a.periodo||'—'}</div></div>
+      <div class="aval-right">
+        ${nf!=null?`<div class="aval-nota" style="background:${cor}">${nf.toFixed(2)}</div>`:'<div style="font-size:12px;color:var(--g3)">—</div>'}
+        <div style="font-size:11px;color:var(--g3)">${nc}</div>
+        <div class="expand-ico">▾</div>
+      </div>
+    </div>
+    <div class="aval-body">
+      ${canEdit?`<button class="btn-edit-aval" data-id="${a.id}">✏️ Editar esta avaliação</button>`:''}
+      <div class="det-grid">
+        <div class="det-block"><div class="det-title">📋 Informações</div>
+          <div style="font-size:12px;display:grid;gap:5px">
+            <div><strong>Ciclo:</strong> ${a.ciclo||'—'}</div>
+            <div><strong>Reunião:</strong> ${dt}</div>
+            <div><strong>Gestor:</strong> ${a.gestor_avaliador||a.gestor_nome||'—'}</div>
+            ${a.editado_em?`<div><strong>Editado:</strong> ${new Date(a.editado_em).toLocaleDateString('pt-BR')}</div>`:''}
+          </div>
+        </div>
+        <div class="det-block"><div class="det-title">💬 Feedback</div>
+          <div style="font-size:10.5px;font-weight:700;color:#1B6B4A;margin-bottom:4px">✅ Pontos Fortes</div>
+          ${[a.feedback?.pos1,a.feedback?.pos2,a.feedback?.pos3].filter(Boolean).map(f=>`<div style="background:var(--gbg);border-left:3px solid #1B6B4A;padding:5px 8px;border-radius:4px;margin-bottom:4px;font-size:12px">${f}</div>`).join('')||'<div style="font-size:12px;color:var(--g4)">—</div>'}
+          <div style="font-size:10.5px;font-weight:700;color:#B85C1A;margin:7px 0 4px">🔧 Oportunidades</div>
+          ${[a.feedback?.dev1,a.feedback?.dev2].filter(Boolean).map(f=>`<div style="background:var(--gbg);border-left:3px solid #B85C1A;padding:5px 8px;border-radius:4px;margin-bottom:4px;font-size:12px">${f}</div>`).join('')||'<div style="font-size:12px;color:var(--g4)">—</div>'}
+        </div>
+      </div>
+      ${a.pdi&&a.pdi.length?`<div class="det-block"><div class="det-title">🎯 PDI — ${a.pdi.length} ação(ões)</div>
+        ${a.pdi.map(p=>`<div style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--g4)"><div style="width:7px;height:7px;border-radius:50%;background:var(--azul-m);margin-top:5px;flex-shrink:0"></div><div><div style="font-size:12.5px;font-weight:600">${p.acao||'—'}</div><div style="font-size:11.5px;color:var(--g3)">Resp: ${p.resp||'—'} · Prazo: ${p.prazo||'—'}</div>${p.ind?`<span style="font-size:10.5px;background:var(--g4);padding:1px 7px;border-radius:99px;margin-top:4px;display:inline-block">📏 ${p.ind}</span>`:''} ${p.tipo?`<span style="font-size:10.5px;background:var(--azul-bg);color:var(--azul-m);padding:1px 7px;border-radius:99px;margin-top:4px;display:inline-block">${tipoInd[p.tipo]||''} ${p.tipo}</span>`:''} </div></div>`).join('')}</div>`:''}
+    </div>
+  </div>`;
+}
+
+async function editarAvaliacao(id){
+  const {data,error}=await sb.from('avaliacoes').select('*').eq('id',id).single();
+  if(error||!data){showToast('Erro ao carregar avaliação.','err');return;}
+  modoEdicao=true;editAvalId=id;
+  limparFormSilencioso(true);
+  carregarForm(data);
+  document.getElementById('edit-banner').classList.add('show');
+  document.getElementById('btn-fin').style.display='none';
+  document.getElementById('btn-salvar-edicao').style.display='';
+  switchView('form');goStep(0);
+  showToast('✏️ Editando avaliação arquivada');
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+async function renderDash(){
+  if(!curUser)return;
+  let query=sb.from('avaliacoes').select('*');
+  if(curUser.perfil==='gestor') query=query.eq('gestor_id',curUser.id);
+  const {data,error}=await query;
+  const ciclos=data||[];
+  const comNota=ciclos.filter(c=>c.nota_final!=null);
+  const media=comNota.length?+(comNota.reduce((a,c)=>a+c.nota_final,0)/comNota.length).toFixed(2):null;
+  const scopeLabel={rh:'Todas as unidades',diretoria:'Todas as unidades',gestor:'Seus lançamentos'}[curUser.perfil]||'';
+  const setEl=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  setEl('kd-total',ciclos.length);setEl('kd-media',media!=null?media.toFixed(2):'—');
+  setEl('kd-conceito',media?CONC_SHORT[Math.round(media)]||'':'—');setEl('kd-scope',scopeLabel);
+  setEl('kd-acima',comNota.filter(c=>c.nota_final>=4).length);
+  setEl('kd-atencao',comNota.filter(c=>c.nota_final<3).length);
+
+  // Ranking
+  const sorted=[...comNota].sort((a,b)=>b.nota_final-a.nota_final).slice(0,8);
+  document.getElementById('dash-ranking').innerHTML=sorted.length?sorted.map((r,i)=>`<div class="rank-row">
+    <div class="rank-pos">${i+1}</div>
+    <div><div class="rank-nome">${r.colab_nome||'—'}</div><div class="rank-meta">${r.colab_cargo||'—'} · ${r.colab_uni||'—'}</div></div>
+    <span class="rank-nota" style="background:${notaColor(r.nota_final)}">${r.nota_final.toFixed(2)}</span>
+  </div>`).join(''):'<div style="font-size:12px;color:var(--g3)">Nenhuma avaliação ainda.</div>';
+
+  // Distribuição
+  const dist={1:0,2:0,3:0,4:0,5:0};
+  comNota.forEach(c=>{const k=Math.round(c.nota_final);if(dist[k]!==undefined)dist[k]++;});
+  const maxD=Math.max(...Object.values(dist),1);
+  const dC={1:'#8B1A1A',2:'#B85C1A',3:'#2E75B6',4:'#1B6B4A',5:'#1F3864'};
+  document.getElementById('dash-dist').innerHTML=Object.entries(dist).reverse().map(([k,v])=>`<div class="dist-row"><div class="dist-lbl">${CONC_SHORT[k]}</div><div class="dist-bar-wrap"><div class="dist-bar" style="width:${(v/maxD)*100}%;background:${dC[k]}"></div></div><div class="dist-val">${v}</div></div>`).join('');
+
+  // Por unidade
+  const unis={};ciclos.forEach(c=>{const u=c.colab_uni||'—';if(!unis[u])unis[u]={count:0,soma:0};unis[u].count++;if(c.nota_final!=null)unis[u].soma+=c.nota_final;});
+  document.getElementById('dash-uni').innerHTML=Object.entries(unis).sort((a,b)=>b[1].count-a[1].count).map(([u,d])=>`<div class="uni-row"><div class="uni-nome">${u}</div><div class="uni-stats"><div class="uni-stat"><div class="us-val">${d.count}</div><div class="us-lbl">aval.</div></div><div class="uni-stat"><div class="us-val">${d.count?+(d.soma/d.count).toFixed(2):'—'}</div><div class="us-lbl">média</div></div></div></div>`).join('')||'<div style="font-size:12px;color:var(--g3)">—</div>';
+
+  // Por nível
+  const tipos={};ciclos.forEach(c=>{const t=c.nivel||'padrao';if(!tipos[t])tipos[t]={count:0,soma:0};tipos[t].count++;if(c.nota_final!=null)tipos[t].soma+=c.nota_final;});
+  document.getElementById('dash-tipo').innerHTML=Object.entries(tipos).map(([t,d])=>{const ti=TIPOS_INFO[t]||TIPOS_INFO.padrao;return`<div class="uni-row"><div><span class="tipo-badge ${ti.css}" style="font-size:10px;padding:2px 8px">${ti.icon} ${ti.label}</span></div><div class="uni-stats"><div class="uni-stat"><div class="us-val">${d.count}</div><div class="us-lbl">aval.</div></div><div class="uni-stat"><div class="us-val">${d.count?+(d.soma/d.count).toFixed(2):'—'}</div><div class="us-lbl">média</div></div></div></div>`;}).join('')||'<div style="font-size:12px;color:var(--g3)">—</div>';
+
+  // PDIs
+  const pdiAll=ciclos.flatMap(c=>(c.pdi||[]).filter(p=>p.acao).map(p=>{return{...p,colab:c.colab_nome,periodo:c.periodo,uni:c.colab_uni}; }));
+  const tipoInd={quantitativo:'📊',comportamental:'👁',cultural:'🤝',tecnico:'⚙️'};
+  document.getElementById('dash-pdi').innerHTML=pdiAll.length?`<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:var(--azul);color:#fff"><th style="padding:8px 12px;text-align:left">Colaborador</th><th style="padding:8px 12px;text-align:left">Ação</th><th style="padding:8px 12px;text-align:left">Indicador</th><th style="padding:8px 12px;text-align:left">Prazo</th><th style="padding:8px 12px;text-align:left">Tipo</th></tr></thead><tbody>
+  ${pdiAll.map((p,i)=>`<tr style="background:${i%2===0?'var(--branco)':'var(--gbg)'}"><td style="padding:7px 12px;border-bottom:1px solid var(--g4)">${p.colab||'—'}<div style="font-size:10.5px;color:var(--g3)">${p.uni||''} · ${p.periodo||''}</div></td><td style="padding:7px 12px;border-bottom:1px solid var(--g4)">${p.acao||'—'}</td><td style="padding:7px 12px;border-bottom:1px solid var(--g4)">${p.ind||'—'}</td><td style="padding:7px 12px;border-bottom:1px solid var(--g4)">${p.prazo||'—'}</td><td style="padding:7px 12px;border-bottom:1px solid var(--g4)">${p.tipo?tipoInd[p.tipo]+' '+p.tipo:'—'}</td></tr>`).join('')}</tbody></table>`
+  :'<div style="font-size:12px;color:var(--g3);padding:12px 0">Nenhum PDI arquivado ainda.</div>';
+}
+
+// ═══════════════════════════════════════
+// UTILITÁRIOS
+// ═══════════════════════════════════════
+function notaColor(n){if(!n)return'#CCC';return{1:'#8B1A1A',2:'#B85C1A',3:'#2E75B6',4:'#1B6B4A',5:'#1F3864'}[Math.round(n)]||'#CCC';}
+
+async function atualizarBadge(){
+  if(!curUser)return;
+  let q=sb.from('avaliacoes').select('id',{count:'exact',head:true});
+  if(curUser.perfil==='gestor') q=q.eq('gestor_id',curUser.id);
+  const {count}=await q;
+  document.getElementById('hist-badge').textContent=count||0;
+}
+
+function atualizarProg(){
+  const campos=['colab-nome','colab-cargo','colab-uni','colab-depto','colab-nivel','ciclo','data-reuniao','periodo','gestor-nome','fb-pos-1','fb-dev-1','sig-g-nome','sig-c-nome'];
+  let n=campos.filter(id=>{const e=document.getElementById(id);return e&&e.value.trim()!=='';}). length;
+  n+=Math.min(Object.values(notas).filter(v=>v>0).length,5);
+  const pct=Math.round((n/(campos.length+5))*100);
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+
+function limparFormSilencioso(silent){
+  ['colab-nome','colab-cargo','colab-uni','colab-depto','colab-admissao','colab-nivel','ciclo','data-reuniao','periodo','gestor-nome','fb-pos-1','fb-pos-2','fb-pos-3','fb-dev-1','fb-dev-2','fb-geral','pdi-checkin','sig-g-nome','sig-g-data','sig-c-nome','sig-c-data'].forEach(id=>sv(id,''));
+  notas={};nivelAtual='';
+  document.getElementById('comp-container').innerHTML='<div class="empty" style="padding:40px"><div class="ei">⚙️</div><p>Selecione o Nível na etapa anterior.</p></div>';
+  document.getElementById('tipo-preview').innerHTML='';
+  pdiCount=0;document.getElementById('pdi-container').innerHTML='';document.getElementById('btn-add-pdi').style.display='';
+  ['sig-gestor','sig-colab'].forEach(id=>{const c=document.getElementById(id);if(c)c.getContext('2d').clearRect(0,0,380,100);});
+  if(!silent){goStep(0);atualizarProg();document.getElementById('save-info').textContent='Novo formulário';}
+}
+
+function limparTudo(){
+  if(modoEdicao){if(!confirm('Cancelar edição?'))return;sairModoEdicao();return;}
+  if(!confirm('Iniciar novo formulário? Rascunho será perdido.'))return;
+  localStorage.removeItem(SK_DRAFT);limparFormSilencioso();
+}
+
+function imprimirPDF(){
+  document.querySelectorAll('.sp').forEach(p=>p.classList.add('active'));
+  window.print();
+  setTimeout(()=>document.querySelectorAll('.sp').forEach((p,i)=>p.classList.toggle('active',i===curStep)),1000);
+}
+
+function showToast(msg,tipo='ok'){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.background=tipo==='err'?'#8B1A1A':'#1B6B4A';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  setupCanvas('sig-gestor');setupCanvas('sig-colab');
+  setupTables();
+  addPDI();
+});
+</script>
+</body>
+</html>
