@@ -495,8 +495,8 @@ const TIPOS_INFO = {
   diretores:   {label:'Diretor',icon:'🏛️',css:'tipo-diretores'},
   sucessores:  {label:'Potencial Sucessor',icon:'🌟',css:'tipo-sucessores'}
 };
-const CONCEITOS = {1:'Não atende',2:'Atende parcialmente',3:'Atende',4:'Atende e faz além',5:'Supera'};
-const CONC_SHORT = {1:'Não atende',2:'Parcial',3:'Atinge',4:'Destaque',5:'Supera'};
+const CONCEITOS = {1:'Nunca demonstra',2:'Demonstra às vezes',3:'Demonstra consistentemente',4:'Demonstra e influencia',5:'Referência e inspiração'};
+const CONC_SHORT = {1:'Nunca demonstra',2:'Às vezes',3:'Consistente',4:'Influencia',5:'Referência'};
 
 const COMP_BASE = [
   {cat:'Respeito',items:[{id:'resp-1',sub:'Relacionamento',desc:'Relaciona-se de maneira educada com as outras pessoas'},{id:'resp-2',sub:'Diversidade',desc:'Lida de forma tranquila com opiniões divergentes'}]},
@@ -690,7 +690,7 @@ function renderCompetencias(nivel) {
   const ti = TIPOS_INFO[nivel] || TIPOS_INFO.padrao;
   const lid = COMP_LIDER[nivel];
   let html = `<div class="card"><div class="card-hdr"><div class="card-ico">📋</div><div><h2>Avaliação de Competências</h2><div class="sub">${ti.icon} ${ti.label}</div></div></div><div class="card-body">
-  <div class="alerta"><strong>Escala:</strong> 1 Não atende · 2 Atende parcialmente · 3 Atende · 4 Atende e faz além · 5 Supera expectativas</div>`;
+  <div class="alerta"><strong>Escala:</strong> 1 Nunca demonstra · 2 Demonstra às vezes ou quando direcionado · 3 Demonstra de forma consistente · 4 Demonstra consistentemente e incentiva os outros · 5 É referência, inspira e promove melhorias contínuas</div>`;
 
   const buildTable = (rows, cols=4) => `<table class="comp-table"><thead><tr><th style="width:22%">Competência</th><th>Comportamento</th><th style="width:120px">Nota</th>${cols===4?'<th style="width:150px">Comentário</th>':''}</tr></thead><tbody>${rows}</tbody></table>`;
 
